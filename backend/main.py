@@ -1,5 +1,4 @@
-
-
+import os
 from pathlib import Path
 
 from dotenv import load_dotenv
@@ -21,11 +20,17 @@ app = FastAPI()
 app.add_middleware(
     CORSMiddleware,
     allow_origins=[
-    "http://localhost:5173",
-    "http://127.0.0.1:5173",
-    "http://localhost:5174",
-    "http://127.0.0.1:5174",
-],
+        "http://localhost:5173",
+        "http://127.0.0.1:5173",
+        "http://localhost:5174",
+        "http://127.0.0.1:5174",
+        *(
+            origin.strip().rstrip("/")
+            for origin in os.getenv("FRONTEND_ORIGINS", "").split(",")
+            if origin.strip()
+        ),
+    ],
+    allow_origin_regex=r"^https://([a-z0-9-]+\.)*vercel\.app$",
     allow_credentials=False,
     allow_methods=["GET", "POST", "PATCH", "DELETE"],
     allow_headers=["Content-Type"],
@@ -41,6 +46,11 @@ app.include_router(conversations_router)
 class AskRequest(BaseModel):
     model: str
     prompt: str
+
+
+@app.get("/health")
+def get_health():
+    return {"status": "ok"}
 
 
 # API 1: Get available models

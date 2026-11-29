@@ -503,6 +503,27 @@ class CompareRouteTests(unittest.IsolatedAsyncioTestCase):
             "http://localhost:5173",
         )
 
+    async def test_vercel_origin_is_allowed_by_cors(self) -> None:
+        result = await self._request(
+            "OPTIONS",
+            "/models",
+            headers={
+                "Origin": "https://llm-evaluation-test.vercel.app",
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(
+            result.headers.get("access-control-allow-origin"),
+            "https://llm-evaluation-test.vercel.app",
+        )
+
+    async def test_health_endpoint_reports_service_status(self) -> None:
+        result = await self._request("GET", "/health")
+
+        self.assertEqual(result.status_code, 200)
+        self.assertEqual(result.json(), {"status": "ok"})
+
     async def test_ask_rejects_an_unsupported_model(self) -> None:
         result = await self._request(
             "POST",

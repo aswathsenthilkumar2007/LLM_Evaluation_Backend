@@ -150,6 +150,12 @@ automated tests are fully mocked.
 The React/Vite dashboard lives in `frontend/`. It reads the provider list from
 `GET /models` and submits comparisons to `POST /compare`; omitting `providers`
 from a request keeps the existing behavior of evaluating every provider.
+Configure `VITE_API_URL` in the Vercel project to the backend base URL
+(`https://llm-evaluation-backend-1.onrender.com`). The dashboard checks
+`GET /health` before loading the provider list. Vercel-hosted origins ending in
+`.vercel.app` are allowed by default; for a custom frontend domain, add its
+origin to the backend's comma-separated `FRONTEND_ORIGINS` environment
+variable, for example `https://your-app.example.com`.
 To compare a subset, pass `providers` as a non-empty list of provider IDs
 (`gemini`, `groq`, `ollama`, and/or `nvidia`).
 Model Comparison is the primary multi-turn workspace: it combines persistent
