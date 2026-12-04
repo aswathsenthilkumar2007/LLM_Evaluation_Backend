@@ -8,3 +8,9 @@ venv/
 **/node_modules/
 frontend/dist/
 backend/conversations.sqlite3
+# Local documents
+frontend/Internship Agreement Doc.pdf
+
+# Unused frontend experiments
+frontend/existing_frontend/
+frontend/prism-vite/
